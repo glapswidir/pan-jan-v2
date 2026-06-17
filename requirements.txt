@@ -1,0 +1,10 @@
+# Core dependencies — install everywhere (laptop dev + Pi).
+# Audio engines live in requirements-audio.txt so you can develop skills
+# and the web UI without audio hardware.
+
+fastapi>=0.110
+uvicorn[standard]>=0.29
+jinja2>=3.1
+pyyaml>=6.0
+httpx>=0.27          # talks to Ollama
+watchfiles>=0.21     # skill hot-reload

@@ -1,0 +1,10 @@
+# Audio engines — install on the Raspberry Pi (or any machine with a mic/speaker).
+# These pull in native libs; on Debian/Pi OS first: sudo apt install portaudio19-dev
+
+sounddevice>=0.4      # mic capture / audio playback
+numpy>=1.24
+vosk>=0.3.42          # offline speech-to-text (lighter engine + wake word)
+faster-whisper>=1.0   # offline speech-to-text (accurate engine, default)
+webrtcvad-wheels>=2.0 # voice-activity detection for clean audio capture
+openwakeword>=0.6     # wake-word detection
+piper-tts>=1.2        # neural text-to-speech

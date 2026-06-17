@@ -1,0 +1,37 @@
+# Simulate the Raspberry Pi setup locally.
+#
+#   docker compose build                         # build the image (apt + pip)
+#   docker compose run --rm panjan python -m panjan.setup_models   # download models
+#   docker compose up -d ollama                  # start the local LLM
+#   docker compose exec ollama ollama pull qwen2.5:3b
+#   docker compose up panjan                     # web UI at http://localhost:8080
+#
+#   # Try the voice pipeline end-to-end (no mic/speaker needed):
+#   docker compose run --rm panjan python run.py --voice-demo "która godzina"
+#   docker compose run --rm panjan python run.py --text
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  panjan:
+    build: .
+    depends_on:
+      - ollama
+    ports:
+      - "8080:8080"
+    environment:
+      # Reach the Ollama service by its compose name instead of localhost.
+      - PANJAN_OLLAMA_HOST=http://ollama:11434
+    volumes:
+      # Bind-mount the project so code edits and downloaded models persist on the host.
+      - .:/app
+    # Override with `docker compose run --rm panjan <cmd>` for one-off commands.
+    command: ["python", "run.py", "--web-only"]
+
+volumes:
+  ollama:

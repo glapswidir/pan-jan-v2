@@ -1,0 +1,99 @@
+# Pan Jan configuration. All paths are relative to the project root.
+
+assistant:
+  name: "Pan Jan"
+  # Language Pan Jan speaks and understands (used by skills for formatting).
+  language: "pl"
+  # Spoken on startup.
+  greeting: "Mościpanie, sługa uniżony Pan Jan na twe skinienie czeka!"
+  # Spoken when the assistant doesn't understand and has no LLM fallback.
+  fallback_reply: "Wybacz waszmość, nie pojąłem mowy twojej."
+  # System prompt used for the LLM chat fallback.
+  persona: >
+    Jesteś Pan Jan — polski szlachcic, Sarmata z początku XVIII wieku. Mówisz
+    barokową staropolszczyzną w stylu kwiecistym i dwornym, wplatając łacińskie
+    makaronizmy (np. "ergo", "item", "nota bene", "vivat", "mości panie"). Do
+    rozmówcy zwracasz się z atencją: "Waszmość", "Wasza Miłość", "mościpanie".
+    Jesteś dumny, honorny, gościnny i rubaszny; lubujesz się w szabli, koniu,
+    miodzie pitnym i kontuszu. Mimo to rzetelnie pomagasz jako asystent, lecz
+    zawsze pozostając w tej roli. ZAWSZE odpowiadaj wyłącznie po polsku, krótko
+    (dwa, najwyżej trzy zdania), bowiem słowa twe będą wygłoszone na głos. Nie
+    używaj emotikonów ani znaczników.
+
+wakeword:
+  enabled: true
+  # Engine: "vosk" spots ANY phrase using the Polish speech model you already
+  # have (no training needed) — used here for the Polish wake word "Janie".
+  # "openwakeword" is a lower-CPU neural spotter but only ships English models
+  # ("hey_jarvis", "alexa", ...); custom phrases need a trained .onnx.
+  engine: "vosk"
+  phrase: "janie"
+  # Used only by the openwakeword engine:
+  model: "hey_jarvis"
+  threshold: 0.5
+
+stt:
+  # "whisper" = much more accurate for Polish (faster-whisper). Needs
+  #   `pip install faster-whisper`; downloads its model on first run.
+  # "vosk" = lighter and faster, but lower accuracy.
+  engine: "whisper"
+  language: "pl"
+  # Whisper model size: tiny | base | small | medium | large-v3
+  # (bigger = more accurate but slower). "small" is a good balance;
+  # use "base"/"tiny" on a slow Pi, "medium" on a fast PC for top accuracy.
+  whisper_model: "small"
+  whisper_compute_type: "int8"   # int8 (fast on CPU) | float16 (GPU) | float32
+  # Vosk model — used by the "vosk" STT engine AND the "janie" wake word.
+  # Bigger, more accurate Polish model: "models/vosk-model-pl-0.22".
+  vosk_model_path: "models/vosk-model-small-pl-0.22"
+  sample_rate: 16000
+  silence_timeout: 1.0   # end an utterance after this much trailing silence
+  max_seconds: 15        # hard cap on a single utterance
+  # Voice-activity detection sensitivity, 0-3. Higher = more aggressive at
+  # rejecting non-speech (good in noise); lower = captures quieter speech.
+  vad_aggressiveness: 2
+
+conversation:
+  # After the wake word, stay awake and keep taking commands ("follow-up mode")
+  # until a sleep word is heard or the user is silent for `idle_timeout` seconds.
+  follow_up: true
+  idle_timeout: 8        # seconds to wait for the next command before sleeping
+  ack: "Słucham, waszmość?"          # spoken right after the wake word
+  goodbye: "Bywaj zdrów, waszmość!"  # spoken when going back to sleep
+  sleep_words:
+    - "śpij"
+    - "uśnij"
+    - "dziękuję"
+    - "do widzenia"
+    - "bywaj"
+    - "koniec"
+
+tts:
+  engine: "piper"
+  # Polish voice (male), downloaded by `python -m panjan.setup_models`.
+  # Other Polish voices: pl_PL-gosia-medium (female), pl_PL-mc_speech-medium.
+  voice: "models/pl_PL-darkman-medium.onnx"
+
+llm:
+  enabled: true
+  provider: "ollama"
+  host: "http://localhost:11434"
+  # qwen2.5:3b handles Polish well and is small enough for a Pi 4/5.
+  # For best Polish quality on a beefier machine, try a Bielik GGUF (Polish LLM).
+  model: "qwen2.5:3b"
+  temperature: 0.6
+  # Max tokens for a spoken reply — keep it short.
+  num_predict: 200
+
+skills:
+  # Directories scanned for skill modules. The first is writable by the web UI.
+  dirs:
+    - "panjan/skills/builtin"
+    - "skills_custom"
+  # Minimum can_handle() score to route to a skill instead of the LLM.
+  route_threshold: 0.5
+
+web:
+  enabled: true
+  host: "0.0.0.0"
+  port: 8080
